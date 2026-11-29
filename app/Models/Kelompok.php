@@ -61,4 +61,19 @@ class Kelompok extends Model
     {
         return $this->hasMany(Postingan::class, 'kelompok_id', 'id');
     }
+
+    public function bookings(): HasMany
+    {
+        return $this->hasMany(BookingBimbingan::class, 'kelompok_id', 'id');
+    }
+
+    public function pengajuanDospem(): HasMany
+    {
+        return $this->hasMany(PengajuanDospem::class, 'kelompok_id', 'id');
+    }
+
+    public function logbooks(): HasMany
+    {
+        return $this->hasMany(Logbook::class, 'kelompok_id', 'id');
+    }
 }
