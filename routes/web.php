@@ -4,6 +4,8 @@ use App\Http\Controllers\UjiCobaController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\BookingBimbinganController;
 use App\Http\Controllers\JadwalDosenController;
+use App\Http\Controllers\DosenController;
+use App\Htpp\Controllers\PengajuanDospemController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -24,3 +26,11 @@ Route::post('/jadwal', [JadwalDosenController::class, 'store'])->name('jadwal.st
 Route::get('/jadwal/{id_jadwal}/edit', [JadwalDosenController::class, 'edit'])->name('jadwal.edit');
 Route::put('/jadwal/{id_jadwal}', [JadwalDosenController::class, 'update'])->name('jadwal.update');
 Route::delete('/jadwal/{id_jadwal}', [JadwalDosenController::class, 'destroy'])->name('jadwal.destroy');
+
+Route::get('/dosen', [DosenController::class, 'index'])->name('dosen.index');
+Route::get('/dosen/{dosen', [DosenController::class, 'show'])->name('dosen.show');
+
+Route::get('/pengajuan/create', [PengajuanDospemController::class, 'create'])->name('pengajuan.create');
+Route::post('/pengajuan', [PengajuanDospemController::class, 'store'])->name('pengajuan.store');
+Route::get('/pengajuan/persetujuan', [PengajuanDospemController::class, 'persetujuan'])->name('pengajuan.persetujuan');
+Route::patch('/pengajuan/{pengajuan}/status', [PengajuanDospemController::class, 'updateStatus'])->name(pengajuan.updateStatus);
