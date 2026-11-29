@@ -50,3 +50,7 @@ Route::post('/jadwal', [JadwalDosenController::class, 'store'])->name('jadwal.st
 Route::get('/jadwal/{id_jadwal}/edit', [JadwalDosenController::class, 'edit'])->name('jadwal.edit');
 Route::put('/jadwal/{id_jadwal}', [JadwalDosenController::class, 'update'])->name('jadwal.update');
 Route::delete('/jadwal/{id_jadwal}', [JadwalDosenController::class, 'destroy'])->name('jadwal.destroy');
+
+
+// Menu "Kelompok & To-Do" di layout memakai route kelompok.index, diarahkan ke feed PKM Match
+Route::middleware('auth')->get('/kelompok', fn () => redirect()->route('match.index'))->name('kelompok.index');
