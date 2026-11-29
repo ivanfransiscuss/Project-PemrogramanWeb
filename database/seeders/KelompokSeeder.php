@@ -9,118 +9,129 @@ use App\Models\Todo;
 use App\Models\User;
 use App\Support\PkmData;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Collection;
 
 class KelompokSeeder extends Seeder
 {
     // Syarat dosen: minimal 40 baris di tabel kelompok
     private const TARGET_KELOMPOK = 40;
 
-    // Kelompok dari data asli dibentuk per 3 orang (tim PKM 3-5 mahasiswa)
-    private const UKURAN_KELOMPOK = 3;
+    // Tim PKM 3-5 mahasiswa
+    private const MAKS_ANGGOTA = 5;
 
-    // 5 akun pertama (tim) tidak dimasukkan kelompok supaya fitur buat/gabung bisa dites
-    private const LEWATI_AKUN_AWAL = 5;
+    // NIM akun tim. Selama mahasiswa lain cukup, akun ini tidak dimasukkan kelompok
+    // supaya fitur buat kelompok dan ajukan gabung masih bisa dites.
+    private const NIM_TIM = ['2510514014', '2510514006', '2510514008', '2510514015', '2510514017'];
 
-    private const KEBUTUHAN = [
-        'Mencari anggota yang paham analisis data dan visualisasi.',
-        'Butuh anggota dengan kemampuan menulis proposal dan karya tulis ilmiah.',
-        'Mencari anggota yang bisa membuat prototipe dan desain antarmuka.',
-        'Butuh anggota yang paham statistika dan pengolahan data survei.',
-        'Mencari anggota yang aktif berkomunikasi dengan mitra dan masyarakat.',
+    private const SARAN_KEAHLIAN = [
+        'analisis data dan visualisasi',
+        'penulisan proposal dan karya tulis ilmiah',
+        'desain antarmuka dan prototipe',
+        'statistika dan pengolahan data survei',
+        'komunikasi dengan mitra dan masyarakat',
     ];
 
+    // Seeder ini TIDAK membuat user. Semua ketua dan anggota diambil dari UserProfilSeeder.
     public function run(): void
     {
         $skema = PkmData::kodeSkema();
-
         $idDosen = User::where('role', 'dosen')->orderBy('id')->pluck('id')->values();
 
-        // Data asli: mahasiswa dari UserProfilSeeder (akun pelengkap demo.* tidak ikut)
-        $mahasiswa = User::where('role', 'mahasiswa')
-            ->where('email', 'not like', 'demo.%')
+        $semua = User::with('profilMahasiswa')
+            ->where('role', 'mahasiswa')
             ->orderBy('id')
-            ->get()
-            ->slice(self::LEWATI_AKUN_AWAL)
+            ->get();
+
+        $bukanTim = $semua
+            ->reject(fn ($u) => in_array($u->profilMahasiswa?->nim, self::NIM_TIM, true))
             ->values();
 
-        $nomor = 0;
-
-        // 1) Kelompok dari mahasiswa asli
-        foreach ($mahasiswa->chunk(self::UKURAN_KELOMPOK) as $isi) {
-            if ($isi->count() < self::UKURAN_KELOMPOK || $nomor >= self::TARGET_KELOMPOK) {
-                break;
-            }
-
-            $nomor++;
-            $anggota = $isi->values();
-            $ketua = $anggota->first();
-
-            $kelompok = $this->buatKelompok(
-                $nomor,
-                $ketua,
-                $skema,
-                $idDosen,
-                $nomor % 3 === 0 ? 'ditutup' : 'terbuka'
-            );
-
-            foreach ($anggota as $i => $user) {
-                AnggotaKelompok::firstOrCreate(
-                    ['kelompok_id' => $kelompok->id, 'user_id' => $user->id],
-                    [
-                        'peran_anggota' => $i === 0 ? 'ketua' : 'anggota',
-                        'status_bergabung' => 'diterima',
-                    ]
-                );
-            }
-
-            $this->isiChecklist($kelompok, $nomor);
+        if ($bukanTim->count() >= self::TARGET_KELOMPOK) {
+            $pakai = $bukanTim;
+        } elseif ($semua->count() >= self::TARGET_KELOMPOK) {
+            $pakai = $semua;
+        } else {
+            $pakai = $bukanTim;
         }
 
-        // 2) Pelengkap sampai target: kelompok yang sedang mencari anggota
-        while ($nomor < self::TARGET_KELOMPOK) {
-            $nomor++;
+        $jumlah = min(self::TARGET_KELOMPOK, $pakai->count());
 
-            $ketua = User::firstOrCreate(
-                ['email' => "demo.{$nomor}@mahasiswa.upnvj.ac.id"],
-                ['name' => "Calon Ketua {$nomor}", 'password' => 'password123', 'role' => 'mahasiswa']
+        if ($jumlah < self::TARGET_KELOMPOK && $this->command) {
+            $this->command->warn(
+                "KelompokSeeder: hanya {$jumlah} kelompok terbentuk dari target " . self::TARGET_KELOMPOK .
+                '. Tambahkan data mahasiswa di UserProfilSeeder (butuh minimal ' . self::TARGET_KELOMPOK . ' mahasiswa).'
             );
+        }
 
-            $kelompok = $this->buatKelompok($nomor, $ketua, $skema, $idDosen, 'terbuka');
+        if ($jumlah === 0) {
+            return;
+        }
+
+        $daftarKetua = $pakai->take($jumlah)->values();
+        $sisa = $pakai->slice($jumlah)->values();
+
+        // Sisa mahasiswa dibagi rata sebagai anggota
+        $anggotaTambahan = array_fill(0, $jumlah, []);
+        foreach ($sisa as $i => $user) {
+            $g = $i % $jumlah;
+            if (count($anggotaTambahan[$g]) < self::MAKS_ANGGOTA - 1) {
+                $anggotaTambahan[$g][] = $user;
+            }
+        }
+
+        foreach ($daftarKetua as $idx => $ketua) {
+            $nomor = $idx + 1;
+            $tambahan = $anggotaTambahan[$idx];
+            $penuh = (1 + count($tambahan)) >= self::MAKS_ANGGOTA;
+            $minat = $ketua->profilMahasiswa?->minat_bidang;
+
+            $kelompok = Kelompok::firstOrCreate(
+                ['nama_kelompok' => "Kelompok PKM {$nomor}"],
+                [
+                    'skema_pkm' => $skema[$idx % count($skema)],
+                    'deskripsi_kebutuhan' => $this->kebutuhan($idx, $minat),
+                    'ketua_id' => $ketua->id,
+                    'dosen_pembimbing_id' => ($idDosen->isNotEmpty() && $nomor % 3 !== 0)
+                        ? $idDosen[$idx % $idDosen->count()]
+                        : null,
+                    'status_rekrutmen' => $penuh ? 'penuh' : 'terbuka',
+                ]
+            );
 
             AnggotaKelompok::firstOrCreate(
                 ['kelompok_id' => $kelompok->id, 'user_id' => $ketua->id],
                 ['peran_anggota' => 'ketua', 'status_bergabung' => 'diterima']
             );
 
+            foreach ($tambahan as $user) {
+                AnggotaKelompok::firstOrCreate(
+                    ['kelompok_id' => $kelompok->id, 'user_id' => $user->id],
+                    ['peran_anggota' => 'anggota', 'status_bergabung' => 'diterima']
+                );
+            }
+
             $this->isiChecklist($kelompok, $nomor);
 
-            Postingan::firstOrCreate(
-                ['kelompok_id' => $kelompok->id, 'tipe' => 'cari_anggota'],
-                [
-                    'user_id' => $ketua->id,
-                    'skema_pkm' => $kelompok->skema_pkm,
-                    'isi' => "Kelompok {$kelompok->nama_kelompok} ({$kelompok->skema_pkm}) sedang mencari anggota. " . $kelompok->deskripsi_kebutuhan,
-                    'status' => 'aktif',
-                ]
-            );
+            if (! $penuh) {
+                Postingan::firstOrCreate(
+                    ['kelompok_id' => $kelompok->id, 'tipe' => 'cari_anggota'],
+                    [
+                        'user_id' => $ketua->id,
+                        'skema_pkm' => $kelompok->skema_pkm,
+                        'isi' => "{$kelompok->nama_kelompok} ({$kelompok->skema_pkm}) sedang mencari anggota. " . $kelompok->deskripsi_kebutuhan,
+                        'status' => 'aktif',
+                    ]
+                );
+            }
         }
     }
 
-    private function buatKelompok(int $nomor, User $ketua, array $skema, Collection $idDosen, string $status): Kelompok
+    private function kebutuhan(int $idx, ?string $minat): string
     {
-        return Kelompok::firstOrCreate(
-            ['nama_kelompok' => "Kelompok PKM {$nomor}"],
-            [
-                'skema_pkm' => $skema[($nomor - 1) % count($skema)],
-                'deskripsi_kebutuhan' => self::KEBUTUHAN[($nomor - 1) % count(self::KEBUTUHAN)],
-                'ketua_id' => $ketua->id,
-                'dosen_pembimbing_id' => ($idDosen->isNotEmpty() && $nomor % 3 !== 0)
-                    ? $idDosen[($nomor - 1) % $idDosen->count()]
-                    : null,
-                'status_rekrutmen' => $status,
-            ]
-        );
+        $saran = self::SARAN_KEAHLIAN[$idx % count(self::SARAN_KEAHLIAN)];
+
+        return $minat
+            ? "Ketua berlatar {$minat}. Mencari anggota yang melengkapi, misalnya {$saran}."
+            : "Mencari anggota yang melengkapi tim, misalnya {$saran}.";
     }
 
     // Checklist umum PKM untuk tiap kelompok, sebagian sudah dicentang supaya variatif
