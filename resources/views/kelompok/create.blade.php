@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
 @section('content')
+@include('partials.pkm-style')
+<div class="pkm-tw">
 <div class="mx-auto max-w-xl space-y-4">
     <h1 class="text-2xl font-bold">Buat Kelompok PKM</h1>
 
@@ -39,4 +41,6 @@
         </div>
     </form>
 </div>
+</div>
 @endsection
+

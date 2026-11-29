@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
 @section('content')
+@include('partials.pkm-style')
+<div class="pkm-tw">
 <div class="mx-auto max-w-2xl space-y-6">
     @if (session('sukses'))
         <div class="rounded-lg bg-green-100 px-4 py-2 text-green-800">{{ session('sukses') }}</div>
@@ -111,4 +113,6 @@
 
     {{ $postingan->links() }}
 </div>
+</div>
 @endsection
+
