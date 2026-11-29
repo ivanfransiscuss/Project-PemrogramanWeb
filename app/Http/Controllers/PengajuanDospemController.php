@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Kelompok;
 use App\Models\PengajuanDospem;
 use App\Models\ProfilDosen;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class PengajuanDospemController extends Controller
 {
@@ -21,40 +21,40 @@ class PengajuanDospemController extends Controller
             ->pluck('total', 'dosen_pembimbing_id');
 
         return view('pengajuan.create', [
-            'kelompoks'         => $kelompoks,
-            'dosens'            => $dosens,
-            'terpakaiPerDosen'  => $terpakaiPerDosen,
-            'selectedDosenId'   => $request->query('dosen_id'),
+            'kelompoks'        => $kelompoks,
+            'dosens'           => $dosens,
+            'terpakaiPerDosen' => $terpakaiPerDosen,
+            'selectedDosenId'  => $request->query('dosen_id'),
         ]);
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'kelompok_id'       => ['required', 'integer', 'exists:kelompok,id'],
-            'dosen_id'          => ['required', 'integer', 'exists:profil_dosen,user_id'],
-            'judul_proposal'    => ['required', 'string', 'max:255'],
-            'abstract_singkat'  => ['required', 'string', 'max:2000'],
+            'kelompok_id'      => ['required', 'integer', 'exists:kelompok,id'],
+            'dosen_id'         => ['required', 'integer', 'exists:profil_dosen,user_id'],
+            'judul_proposal'   => ['required', 'string', 'max:255'],
+            'abstract_singkat' => ['required', 'string', 'max:2000'],
         ]);
 
         $sudahAda = PengajuanDospem::where('kelompok_id', $validated['kelompok_id'])
             ->where('dosen_id', $validated['dosen_id'])
             ->exists();
-        
+
         if ($sudahAda) {
             return back()
                 ->withInput()
                 ->withErrors([
-                    'dosen_id' => 'Kelompok ini sudah pernah mengajuan ke dosen tersebut.',
+                    'dosen_id' => 'Kelompok ini sudah pernah mengajukan ke dosen tersebut.',
                 ]);
         }
 
         PengajuanDospem::create([
-            'kelompok_id'       => $validated['kelompok_id'],
-            'dosen_id'          => $validated['dosen_id'],
-            'judul_proposal'    => $validated['judul_proposal'],
-            'abstract_singkat'  => $validated['abstract_singkat'],
-            'status'            => 'menunggu',
+            'kelompok_id'      => $validated['kelompok_id'],
+            'dosen_id'         => $validated['dosen_id'],
+            'judul_proposal'   => $validated['judul_proposal'],
+            'abstract_singkat' => $validated['abstract_singkat'],
+            'status'           => 'menunggu',
         ]);
 
         return redirect()
@@ -87,15 +87,15 @@ class PengajuanDospemController extends Controller
         try {
             DB::transaction(function () use ($validated, $pengajuan) {
                 if ($validated['status'] === 'disetujui') {
-                    $profilDosen = profilDosen::where('user_id', $pengajuan->dosen_id)
+                    $profilDosen = ProfilDosen::where('user_id', $pengajuan->dosen_id)
                         ->lockForUpdate()
                         ->first();
-                    
+
                     $kelompok = Kelompok::lockForUpdate()->findOrFail($pengajuan->kelompok_id);
                     $terpakai = Kelompok::where('dosen_pembimbing_id', $pengajuan->dosen_id)
                         ->where('id', '!=', $kelompok->id)
                         ->count();
-                    
+
                     if ($profilDosen && $terpakai >= $profilDosen->kuota_bimbingan) {
                         throw new \RuntimeException('Kuota bimbingan dosen ini sudah penuh.');
                     }
@@ -109,7 +109,7 @@ class PengajuanDospemController extends Controller
                     'status'        => $validated['status'],
                     'catatan_dosen' => $validated['catatan_dosen'] ?? null,
                 ]);
-            });                
+            });
         } catch (\RuntimeException $e) {
             return back()->withErrors(['status' => $e->getMessage()]);
         }
