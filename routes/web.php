@@ -4,6 +4,8 @@ use App\Http\Controllers\UjiCobaController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\BookingBimbinganController;
 use App\Http\Controllers\JadwalDosenController;
+use App\Http\Controllers\DosenController;
+use App\Http\Controllers\PengajuanDospemController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -54,3 +56,13 @@ Route::delete('/jadwal/{id_jadwal}', [JadwalDosenController::class, 'destroy'])-
 
 // Menu "Kelompok & To-Do" di layout memakai route kelompok.index, diarahkan ke feed PKM Match
 Route::middleware('auth')->get('/kelompok', fn () => redirect()->route('match.index'))->name('kelompok.index');
+
+// dosen
+Route::get('/dosen', [DosenController::class, 'index'])->name('dosen.index');
+Route::get('/dosen/{dosen}', [DosenController::class, 'show'])->name('dosen.show');
+
+// pengjaun dospem
+Route::get('/pengajuan/create', [PengajuanDospemController::class, 'create'])->name('pengajuan.create');
+Route::post('/pengajuan', [PengajuanDospemController::class, 'store'])->name('pengajuan.store');
+Route::get('/pengajuan/persetujuan', [PengajuanDospemController::class, 'persetujuan'])->name('pengajuan.persetujuan');
+Route::patch('/pengajuan/{pengajuan}/status', [PengajuanDospemController::class, 'updateStatus'])->name('pengajuan.updateStatus');
