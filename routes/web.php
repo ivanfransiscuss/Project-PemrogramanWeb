@@ -88,3 +88,12 @@ Route::middleware('auth')->group(function () {
         return view('auth.beranda-sementara');
     })->name('beranda.sementara');
 });
+
+// ===== Bram: Dashboard, Repositori, & Logbook =====
+Route::middleware('auth')->group(function () {
+    Route::get('/repositori', [\App\Http\Controllers\RepositoriController::class, 'index'])->name('repositori.index');
+    Route::post('/repositori', [\App\Http\Controllers\RepositoriController::class, 'store'])->name('repositori.store');
+    Route::put('/repositori/{repositori}', [\App\Http\Controllers\RepositoriController::class, 'update'])->name('repositori.update');
+    Route::get('/repositori/{repositori}/unduh', [\App\Http\Controllers\RepositoriController::class, 'download'])->name('repositori.download');
+    Route::delete('/repositori/{repositori}', [\App\Http\Controllers\RepositoriController::class, 'destroy'])->name('repositori.destroy');
+});
