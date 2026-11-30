@@ -9,7 +9,7 @@
             <h1>{{ $dosen->user->name ?? 'Dosen #' . $dosen->user_id }}</h1>
             <p class="page-subtitle">NIDN {{ $dosen->nidn }} &middot; Informasi keahlian, kuota, dan riwayat bimbingan.</p>
         </div>
-        <div style="display: flex; gap: 10 px; flex-wrap: wrap;">
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
             <a href="{{ route('dosen.index') }}" class="btn btn-secondary">Kembali</a>
             @if ($sisaKuota > 0)
                 <a href="{{ route('pengajuan.create', ['dosen_id' => $dosen->user_id]) }}" class="btn btn-primary">
@@ -29,10 +29,10 @@
                     <span class="badge badge-merah">Penuh</span>
                 @endif
             </div>
-            <div class="card=body">
-                <p style="margin-bottom: 10 px;"><strong>Nama Lengkap:</strong> {{ $dosen->user->name ?? '-' }}</p>
-                <p style="margin-bottom: 10 px;"><strong>NIDN:</strong> {{ $dosen->bidang_keahlian }}</p>
-                <p style="margin-bottom: 10 px;"><strong>Bidang Keahlian:</strong> {{ $dosen->bidang_keahlian }}</p>
+            <div class="card-body">
+                <p style="margin-bottom: 10px;"><strong>Nama Lengkap:</strong> {{ $dosen->user->name ?? '-' }}</p>
+                <p style="margin-bottom: 10px;"><strong>NIDN:</strong> {{ $dosen->NIDN }}</p>
+                <p style="margin-bottom: 10px;"><strong>Bidang Keahlian:</strong> {{ $dosen->bidang_keahlian }}</p>
                 <p>
                     <strong>Kuota Bimbingan:</strong>
                     {{ $terpakai }} terpakai / {{ $dosen->kuota_bimbingan }} total

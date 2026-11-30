@@ -59,7 +59,7 @@ Route::middleware('auth')->get('/kelompok', fn () => redirect()->route('match.in
 
 // dosen
 Route::get('/dosen', [DosenController::class, 'index'])->name('dosen.index');
-Route::get('/dosen/{dosen', [DosenController::class, 'show'])->name('dosen.show');
+Route::get('/dosen/{dosen}', [DosenController::class, 'show'])->name('dosen.show');
 
 // pengjaun dospem
 Route::get('/pengajuan/create', [PengajuanDospemController::class, 'create'])->name('pengajuan.create');

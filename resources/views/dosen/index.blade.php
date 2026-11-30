@@ -21,14 +21,14 @@
         </div>
     @endif
 
-    <div class="card>
+    <div class="card">
         <form method="get" action="{{ route('dosen.index') }}" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
             <input 
                 type="text"
-                nama="keahlian"
+                name="keahlian"
                 value="{{ request('keahlian') }}"
                 class="form-control"
-                style="max-width: 360 px;"
+                style="max-width: 360px;"
                 placeholder="Cari bidang keahlian, nama dosen, atau NIDN"
             >
             <button type="submit" class="btn btn-secondary">Cari</button>
@@ -52,28 +52,28 @@
                             <span class="form-hint" style="margin-top: 2px;">NIDN: {{ $dosen->nidn }}</span>
                         </div>
                         @if ($sisa > 0)
-                            <span class="badge badge-hijau">Sisa Kuota: {{ $sisa }}>/span>
+                            <span class="badge badge-hijau">Sisa Kuota: {{ $sisa }}</span>
                         @else
                             <span class="badge badge-merah">Kuota Penuh</span>
                         @endif
                     </div>
                     <div class="card-body">
                         <p style="margin-bottom: 10px;">
-                            <strong style="color: car(--teks-utama);">Bidang Keahlian:</strong><br>
+                            <strong style="color: var(--teks-utama);">Bidang Keahlian:</strong><br>
                             <span style="color: var(--teks-sekunder);">{{ $dosen->bidang_keahlian }}</span>
                         </p>
-                        <p class="form-hint" style="font-size: 13 px;">
+                        <p class="form-hint" style="font-size: 13px;">
                             Kuota terpakai: <strong>{{ $terpakai }}</strong> dari <strong>{{ $dosen->kuota_bimbingan }}</strong>
                         </p>
                     </div>
                 </div>
 
-                <div style="display: flex; gap: 8px; margin-top: 16 px; padding-top: 14 px; border-top: 1px solid var(--warna-border);">
+                <div style="display: flex; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--warna-border);">
                     <a href="{{ route('dosen.show', $dosen->id) }}" class="btn btn-secondary btn-sm" style="flex: 1;">
                         Detail 
                     </a>
                     @if ($sisa > 0)
-                        <a href="{{ route('pengajuan.create', ['dosen_id' => $dosen->user_id]) }}" class="btn btn-primary btn-sm" style="flex: 1";>
+                        <a href="{{ route('pengajuan.create', ['dosen_id' => $dosen->user_id]) }}" class="btn btn-primary btn-sm" style="flex: 1;">
                             Ajukan Dospem
                         </a>
                     @else
