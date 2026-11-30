@@ -685,6 +685,12 @@ nav[role="navigation"] svg {
     vertical-align: middle;
 }
 
+/* kartu autentikasi */
+.auth-card {
+    max-width: 480px;
+    margin: 24px auto;
+}
+
 /* responsif layar kecil */
 @media (max-width: 900px) {
     .sidebar {

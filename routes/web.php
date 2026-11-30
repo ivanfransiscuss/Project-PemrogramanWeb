@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\UjiCobaController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\BookingBimbinganController;
@@ -8,7 +9,13 @@ use App\Http\Controllers\DosenController;
 use App\Http\Controllers\PengajuanDospemController;
 
 Route::get('/', function () {
-    return view('welcome');
+    if (auth()->check()) {
+        return Route::has('dashboard')
+            ? redirect()->route('dashboard')
+            : redirect()->route('beranda.sementara');
+    }
+
+    return redirect()->route('login');
 });
 
 Route::get('/uji-coba', [UjiCobaController::class, 'index'])->name('uji-coba.index');
@@ -66,3 +73,18 @@ Route::get('/pengajuan/create', [PengajuanDospemController::class, 'create'])->n
 Route::post('/pengajuan', [PengajuanDospemController::class, 'store'])->name('pengajuan.store');
 Route::get('/pengajuan/persetujuan', [PengajuanDospemController::class, 'persetujuan'])->name('pengajuan.persetujuan');
 Route::patch('/pengajuan/{pengajuan}/status', [PengajuanDospemController::class, 'updateStatus'])->name('pengajuan.updateStatus');
+
+// ===== Ivan: Autentikasi =====
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.proses');
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AuthController::class, 'register'])->name('register.proses');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/beranda', function () {
+        return view('auth.beranda-sementara');
+    })->name('beranda.sementara');
+});
