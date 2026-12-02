@@ -96,4 +96,11 @@ Route::middleware('auth')->group(function () {
     Route::put('/repositori/{repositori}', [\App\Http\Controllers\RepositoriController::class, 'update'])->name('repositori.update');
     Route::get('/repositori/{repositori}/unduh', [\App\Http\Controllers\RepositoriController::class, 'download'])->name('repositori.download');
     Route::delete('/repositori/{repositori}', [\App\Http\Controllers\RepositoriController::class, 'destroy'])->name('repositori.destroy');
+    Route::get('/logbook', [\App\Http\Controllers\LogbookController::class, 'index'])->name('logbook.index');
+    Route::get('/logbook/buat', [\App\Http\Controllers\LogbookController::class, 'create'])->name('logbook.create');
+    Route::post('/logbook', [\App\Http\Controllers\LogbookController::class, 'store'])->name('logbook.store');
+    Route::put('/logbook/{logbook}', [\App\Http\Controllers\LogbookController::class, 'update'])->name('logbook.update');
+    Route::patch('/logbook/{logbook}/review', [\App\Http\Controllers\LogbookController::class, 'review'])->name('logbook.review');
+    Route::get('/logbook/{logbook}/unduh', [\App\Http\Controllers\LogbookController::class, 'download'])->name('logbook.download');
+    Route::delete('/logbook/{logbook}', [\App\Http\Controllers\LogbookController::class, 'destroy'])->name('logbook.destroy');
 });
