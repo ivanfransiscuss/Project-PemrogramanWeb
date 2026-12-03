@@ -36,7 +36,11 @@ class RepositoriController extends Controller
 
         $sedangEdit = null;
         if ($request->filled('edit')) {
-            $sedangEdit = RepositoriPkm::find($request->integer('edit'));
+            $calonEdit = RepositoriPkm::find($request->integer('edit'));
+            if ($calonEdit) {
+                abort_unless($this->bolehKelola($calonEdit), 403, 'Anda tidak berhak mengubah dokumen ini.');
+                $sedangEdit = $calonEdit;
+            }
         }
 
         return view('repositori.index', [
@@ -71,6 +75,12 @@ class RepositoriController extends Controller
             ]
         );
 
+        abort_if(
+            $data['kategori'] === 'template' && Auth::user()->role !== 'dosen',
+            403,
+            'Hanya dosen yang dapat mengunggah template resmi.'
+        );
+
         $path = $request->file('berkas')->store('repositori', 'public');
 
         RepositoriPkm::create([
@@ -89,6 +99,8 @@ class RepositoriController extends Controller
 
     public function update(Request $request, RepositoriPkm $repositori)
     {
+        abort_unless($this->bolehKelola($repositori), 403, 'Anda tidak berhak mengubah dokumen ini.');
+
         $data = $request->validate(
             [
                 'judul' => ['required', 'string', 'max:200'],
@@ -103,6 +115,12 @@ class RepositoriController extends Controller
                 'berkas.mimes' => 'Format berkas harus PDF, DOC, atau DOCX.',
                 'berkas.max' => 'Ukuran berkas maksimal 2 MB.',
             ]
+        );
+
+        abort_if(
+            $data['kategori'] === 'template' && Auth::user()->role !== 'dosen',
+            403,
+            'Hanya dosen yang dapat mengelola kategori template resmi.'
         );
 
         $path = $repositori->file_path;
@@ -140,6 +158,8 @@ class RepositoriController extends Controller
 
     public function destroy(RepositoriPkm $repositori)
     {
+        abort_unless($this->bolehKelola($repositori), 403, 'Anda tidak berhak menghapus dokumen ini.');
+
         if ($repositori->file_path && Storage::disk('public')->exists($repositori->file_path)) {
             Storage::disk('public')->delete($repositori->file_path);
         }
@@ -148,5 +168,12 @@ class RepositoriController extends Controller
 
         return redirect()->route('repositori.index')
             ->with('sukses', 'Dokumen repositori berhasil dihapus.');
+    }
+
+    protected function bolehKelola(RepositoriPkm $repositori): bool
+    {
+        $user = Auth::user();
+
+        return $user && ($repositori->uploaded_by === $user->id || $user->role === 'dosen');
     }
 }

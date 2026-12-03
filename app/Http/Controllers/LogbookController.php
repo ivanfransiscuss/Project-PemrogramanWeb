@@ -54,6 +54,10 @@ class LogbookController extends Controller
         if ($user->role === 'dosen' && $request->filled('review')) {
             $sedangReview = Logbook::with('kelompok')
                 ->where('id', $request->integer('review'))
+                ->where(function ($q) use ($user) {
+                    $q->where('dosen_id', $user->id)
+                        ->orWhereHas('kelompok', fn ($k) => $k->where('dosen_pembimbing_id', $user->id));
+                })
                 ->first();
         }
 
@@ -151,7 +155,7 @@ class LogbookController extends Controller
 
     public function review(Request $request, Logbook $logbook)
     {
-        abort_unless(Auth::user()->role === 'dosen', 403, 'Hanya dosen yang dapat memberi revisi logbook.');
+        abort_unless($this->dosenBerhakReview($logbook), 403, 'Anda bukan dosen pembimbing untuk logbook kelompok ini.');
 
         $data = $request->validate(
             [
@@ -189,6 +193,15 @@ class LogbookController extends Controller
 
     public function download(Logbook $logbook)
     {
+        $user = Auth::user();
+
+        if ($user->role === 'dosen') {
+            abort_unless($this->dosenBerhakReview($logbook), 403, 'Anda tidak berhak mengunduh berkas revisi ini.');
+        } else {
+            $kelompok = $this->kelompokSaya();
+            abort_unless($kelompok && $logbook->kelompok_id === $kelompok->id, 403, 'Anda tidak berhak mengunduh berkas revisi kelompok lain.');
+        }
+
         if (! $logbook->file_revisi || ! Storage::disk('public')->exists($logbook->file_revisi)) {
             return back()->with('error', 'Berkas revisi tidak ditemukan.');
         }
@@ -214,5 +227,18 @@ class LogbookController extends Controller
 
         return redirect()->route('logbook.index')
             ->with('sukses', 'Catatan logbook berhasil dihapus.');
+    }
+
+    protected function dosenBerhakReview(Logbook $logbook): bool
+    {
+        $user = Auth::user();
+        if (! $user || $user->role !== 'dosen') {
+            return false;
+        }
+
+        $logbook->loadMissing('kelompok');
+
+        return $logbook->dosen_id === $user->id
+            || $logbook->kelompok?->dosen_pembimbing_id === $user->id;
     }
 }

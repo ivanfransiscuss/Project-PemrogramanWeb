@@ -43,7 +43,9 @@
                 <div class="form-group">
                     <label for="kategori" class="form-label">Kategori</label>
                     <select id="kategori" name="kategori" class="form-control" required>
-                        <option value="template" @selected(old('kategori', $sedangEdit?->kategori) === 'template')>Template Proposal</option>
+                        @if (auth()->user()->role === 'dosen')
+                            <option value="template" @selected(old('kategori', $sedangEdit?->kategori) === 'template')>Template Proposal</option>
+                        @endif
                         <option value="contoh_proposal" @selected(old('kategori', $sedangEdit?->kategori) === 'contoh_proposal')>Contoh Tahun Sebelumnya</option>
                     </select>
                     @error('kategori')
@@ -173,13 +175,15 @@
                         <td>
                             <div style="display: flex; gap: 6px; flex-wrap: wrap;">
                                 <a href="{{ route('repositori.download', $item->id) }}" class="btn btn-primary btn-sm">Unduh</a>
-                                <a href="{{ route('repositori.index', ['edit' => $item->id]) }}" class="btn btn-secondary btn-sm">Ubah</a>
-                                <form method="POST" action="{{ route('repositori.destroy', $item->id) }}"
-                                      data-konfirmasi="Yakin ingin menghapus dokumen ini?">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
-                                </form>
+                                @if ($item->uploaded_by === auth()->id() || auth()->user()->role === 'dosen')
+                                    <a href="{{ route('repositori.index', ['edit' => $item->id]) }}" class="btn btn-secondary btn-sm">Ubah</a>
+                                    <form method="POST" action="{{ route('repositori.destroy', $item->id) }}"
+                                          data-konfirmasi="Yakin ingin menghapus dokumen ini?">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                                    </form>
+                                @endif
                             </div>
                         </td>
                     </tr>
