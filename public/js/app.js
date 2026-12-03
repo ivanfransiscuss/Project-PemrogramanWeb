@@ -94,4 +94,23 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     });
+
+    // 5. Akordeon buka/tutup pertanyaan pada halaman FAQ
+    const tombolFaq = document.querySelectorAll('.faq-question');
+    tombolFaq.forEach(function (tombol) {
+        tombol.addEventListener('click', function () {
+            const itemFaq = tombol.closest('.faq-item');
+            if (!itemFaq) {
+                return;
+            }
+
+            const sedangTerbuka = itemFaq.classList.toggle('terbuka');
+            tombol.setAttribute('aria-expanded', sedangTerbuka ? 'true' : 'false');
+
+            const indikator = tombol.querySelector('.faq-indicator');
+            if (indikator) {
+                indikator.textContent = sedangTerbuka ? '-' : '+';
+            }
+        });
+    });
 });
