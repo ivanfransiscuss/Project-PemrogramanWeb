@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\UjiCobaController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\BookingBimbinganController;
@@ -74,7 +75,9 @@ Route::post('/pengajuan', [PengajuanDospemController::class, 'store'])->name('pe
 Route::get('/pengajuan/persetujuan', [PengajuanDospemController::class, 'persetujuan'])->name('pengajuan.persetujuan');
 Route::patch('/pengajuan/{pengajuan}/status', [PengajuanDospemController::class, 'updateStatus'])->name('pengajuan.updateStatus');
 
-// ===== Ivan: Autentikasi =====
+// ===== Ivan: Autentikasi, Profil, & FAQ =====
+Route::get('/faq', [ProfilController::class, 'faq'])->name('faq');
+
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.proses');
@@ -87,4 +90,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/beranda', function () {
         return view('auth.beranda-sementara');
     })->name('beranda.sementara');
+
+    Route::get('/profil', [ProfilController::class, 'edit'])->name('profil.edit');
+    Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
+    Route::put('/profil/password', [ProfilController::class, 'updatePassword'])->name('profil.password');
 });

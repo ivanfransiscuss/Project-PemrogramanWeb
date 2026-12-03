@@ -691,6 +691,67 @@ nav[role="navigation"] svg {
     margin: 24px auto;
 }
 
+/* akordeon faq */
+.faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.faq-item {
+    border: 1px solid var(--warna-border);
+    border-radius: 6px;
+    background-color: var(--bg-kartu);
+    overflow: hidden;
+}
+
+.faq-question {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    background-color: var(--bg-kartu);
+    border: none;
+    font-family: var(--font-isi);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--teks-utama);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.faq-question:hover {
+    background-color: var(--bg-halaman);
+}
+
+.faq-item.terbuka .faq-question {
+    background-color: var(--bg-hijau-samar);
+    color: var(--warna-hijau);
+    border-bottom: 1px solid var(--warna-border);
+}
+
+.faq-indicator {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.faq-answer {
+    display: none;
+    padding: 14px 16px;
+    font-size: 14px;
+    color: var(--teks-sekunder);
+    line-height: 1.65;
+}
+
+.faq-item.terbuka .faq-answer {
+    display: block;
+}
+
 /* responsif layar kecil */
 @media (max-width: 900px) {
     .sidebar {
