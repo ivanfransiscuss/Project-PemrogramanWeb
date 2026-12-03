@@ -103,4 +103,5 @@ Route::middleware('auth')->group(function () {
     Route::patch('/logbook/{logbook}/review', [\App\Http\Controllers\LogbookController::class, 'review'])->name('logbook.review');
     Route::get('/logbook/{logbook}/unduh', [\App\Http\Controllers\LogbookController::class, 'download'])->name('logbook.download');
     Route::delete('/logbook/{logbook}', [\App\Http\Controllers\LogbookController::class, 'destroy'])->name('logbook.destroy');
+    Route::get('/dashboard', [\App\Http\Controllers\DashboardController::class, 'index'])->name('dashboard');
 });
