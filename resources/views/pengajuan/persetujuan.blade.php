@@ -84,6 +84,7 @@
                                 @endif
                             </td>
                             <td style="min-width: 240px;">
+                                @if (in_array(auth()->user()?->role, ['dosen', 'admin']))
                                 <form
                                     action="{{ route('pengajuan.updateStatus', $pengajuan->id_pengajuan) }}"
                                     method="POST"
@@ -111,6 +112,11 @@
                                         </button>
                                     </div>
                                 </form>
+                                @else
+                                    <div style="font-size: 13px; color: var(--teks-sekunder);">
+                                        {{ $pengajuan->catatan_dosen ?: 'Menunggu keputusan dosen' }}
+                                    </div>
+                                @endif
                             </td>
                         </tr>
                     @empty
