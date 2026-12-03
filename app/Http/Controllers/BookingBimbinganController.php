@@ -2,14 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\MemilikiKelompok;
 use App\Models\BookingBimbingan;
 use App\Models\JadwalDosen;
-use App\Models\Kelompok;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class BookingBimbinganController extends Controller
 {
+    // Gunakan trait buatan temanmu
+    use MemilikiKelompok;
+
     public function index()
     {
         $user = Auth::user();
@@ -20,27 +23,25 @@ class BookingBimbinganController extends Controller
                 $query->where('dosen_id', $user->id);
             })->orderBy('created_at', 'desc')->get();
         } else {
-            // Mahasiswa melihat bookingan kelompoknya (asumsi ketua_id = id user)
-            $kelompok = Kelompok::where('ketua_id', $user->id)->first();
+            $kelompok = $this->kelompokSaya();
             if (!$kelompok) {
-                return "Kamu belum terdaftar sebagai ketua kelompok.";
+                return redirect()->route('match.index')->with('error', 'Kamu belum tergabung dalam kelompok manapun.');
             }
             $bookings = BookingBimbingan::where('kelompok_id', $kelompok->id)
                 ->orderBy('created_at', 'desc')
                 ->get();
         }
 
+        // CUKUP SATU BARIS INI
         return view('booking.index', compact('bookings'));
     }
 
-    // Form pengajuan booking
     public function create($jadwal_id)
     {
         $jadwal = JadwalDosen::findOrFail($jadwal_id);
         return view('booking.create', compact('jadwal'));
     }
 
-    // Menyimpan pengajuan booking
     public function store(Request $request)
     {
         $request->validate([
@@ -48,11 +49,10 @@ class BookingBimbinganController extends Controller
             'topik_bimbingan' => 'required|string',
         ]);
 
-        $user = Auth::user();
-        $kelompok = Kelompok::where('ketua_id', $user->id)->first();
+        $kelompok = $this->kelompokSaya();
 
         if (!$kelompok) {
-            return back()->with('error', 'Hanya ketua kelompok yang bisa melakukan booking.');
+            return back()->with('error', 'Kamu harus punya kelompok untuk melakukan booking.');
         }
 
         // Cek apakah sudah pernah booking di jadwal yang sama
@@ -74,7 +74,6 @@ class BookingBimbinganController extends Controller
         return redirect()->route('booking.index')->with('success', 'Booking berhasil diajukan!');
     }
 
-    // Menyetujui atau Menolak Bookingan
     public function updateStatus(Request $request, $id_bimbingan)
     {
         $request->validate([
@@ -83,7 +82,6 @@ class BookingBimbinganController extends Controller
 
         $booking = BookingBimbingan::findOrFail($id_bimbingan);
         
-        // Pastikan dosen hanya bisa mengubah status bookingan di jadwalnya sendiri
         if ($booking->jadwal->dosen_id !== Auth::id()) {
             return back()->with('error', 'Akses ditolak.');
         }
