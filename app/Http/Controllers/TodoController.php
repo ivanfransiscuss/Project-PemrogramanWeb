@@ -79,6 +79,10 @@ class TodoController extends Controller
     {
         $this->otorisasi($todo);
 
+        if ($todo->kategori && $todo->kategori !== 'Tugas tambahan') {
+            return back()->with('error', 'Item checklist bawaan tidak bisa dihapus.');
+        }
+
         $todo->delete();
 
         return back()->with('sukses', 'Tugas dihapus.');

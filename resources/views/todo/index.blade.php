@@ -4,7 +4,6 @@
 @include('partials.pkm-style')
 <div class="pkm-tw">
 <div class="mx-auto max-w-3xl space-y-6">
-
     <div>
         <h1 class="text-2xl font-bold">To-Do List PKM</h1>
         <p class="text-sm text-gray-500">
@@ -45,6 +44,7 @@
                 @foreach ($items as $todo)
                     @php
                         $terlambat = ! $todo->is_selesai && $todo->tenggat_waktu && $todo->tenggat_waktu->lt(today());
+                        $bisaDihapus = $todo->kategori === null || $todo->kategori === 'Tugas tambahan';
                     @endphp
                     <li class="rounded-xl border bg-white p-3">
                         <div class="flex items-start justify-between gap-3">
@@ -67,12 +67,17 @@
                                 </div>
                             </form>
 
-                            <form method="POST" action="{{ route('todo.destroy', $todo) }}"
-                                  onsubmit="return confirm('Hapus tugas ini?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="text-xs text-red-600">Hapus</button>
-                            </form>
+                            @if ($bisaDihapus)
+                                <form method="POST" action="{{ route('todo.destroy', $todo) }}"
+                                      onsubmit="return confirm('Hapus tugas ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit"
+                                            class="rounded-lg border border-red-300 bg-white px-3 py-1 text-xs font-medium text-red-600 hover:bg-red-50">Hapus</button>
+                                </form>
+                            @else
+                                <span class="rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-500">Bawaan</span>
+                            @endif
                         </div>
 
                         <details class="mt-2">
@@ -95,4 +100,3 @@
 </div>
 </div>
 @endsection
-
