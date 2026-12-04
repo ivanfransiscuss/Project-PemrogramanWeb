@@ -4,9 +4,6 @@
 @include('partials.pkm-style')
 <div class="pkm-tw">
 <div class="mx-auto max-w-3xl space-y-6">
-    @if (session('sukses'))
-        <div class="rounded-lg bg-green-100 px-4 py-2 text-green-800">{{ session('sukses') }}</div>
-    @endif
 
     <div>
         <h1 class="text-2xl font-bold">To-Do List PKM</h1>
