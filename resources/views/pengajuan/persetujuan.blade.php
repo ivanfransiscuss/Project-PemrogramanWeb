@@ -11,13 +11,6 @@
         </div>
     </div>
 
-    @if (session('success'))
-        <div class="alert alert-sukses">
-            <span>{{ session('success') }}</span>
-            <button type="button" class="alert-close" aria-label="Tutup">&times;</button>
-        </div>
-    @endif
-
     @if ($errors->any())
         <div class="alert alert-error">
             <div>
@@ -84,7 +77,7 @@
                                 @endif
                             </td>
                             <td style="min-width: 240px;">
-                                @if (in_array(auth()->user()?->role, ['dosen', 'admin']))
+                                @if (in_array(auth()->user()?->role, ['dosen']) && $pengajuan->status === 'menunggu')
                                 <form
                                     action="{{ route('pengajuan.updateStatus', $pengajuan->id_pengajuan) }}"
                                     method="POST"
@@ -114,7 +107,7 @@
                                 </form>
                                 @else
                                     <div style="font-size: 13px; color: var(--teks-sekunder);">
-                                        {{ $pengajuan->catatan_dosen ?: 'Menunggu keputusan dosen' }}
+                                        {{ $pengajuan->catatan_dosen ?: ($pengajuan->status === 'menunggu' ? 'Menunggu keputusan dosen' : 'Keputusan sudah ditetapkan') }}
                                     </div>
                                 @endif
                             </td>
