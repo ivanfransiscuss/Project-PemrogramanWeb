@@ -57,8 +57,12 @@ class PengajuanDospemController extends Controller
             'status'           => 'menunggu',
         ]);
 
+        $redirectRoute = in_array(auth()->user()?->role, ['dosen', 'admin'])
+            ? 'pengajuan.persetujuan'
+            : 'dosen.index';
+
         return redirect()
-            ->route('pengajuan.persetujuan')
+            ->route($redirectRoute)
             ->with('success', 'Pengajuan judul dan dosen pembimbing berhasil dikirim.');
     }
 
@@ -79,6 +83,10 @@ class PengajuanDospemController extends Controller
 
     public function updateStatus(Request $request, PengajuanDospem $pengajuan)
     {
+        if (!in_array(auth()->user()?->role, ['dosen', 'admin'])) {
+            abort(403, 'Hanya dosen yang dapat menetapkan persetujuan.');
+        }
+
         $validated = $request->validate([
             'status'        => ['required', 'in:disetujui,ditolak'],
             'catatan_dosen' => ['nullable', 'string', 'max:1000'],
