@@ -1,7 +1,6 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="content-container">
     <div class="page-header">
         <div>
             <h1>Edit Jadwal Bimbingan</h1>
@@ -18,7 +17,7 @@
                 
                 <div class="form-group">
                     <label class="form-label">Tanggal Bimbingan</label>
-                    <input type="date" name="tanggal" class="form-control" value="{{ $jadwal->tanggal }}" required>
+                    <input type="date" name="tanggal" class="form-control" value="{{ \Carbon\Carbon::parse($jadwal->tanggal)->format('Y-m-d') }}" required>
                     @error('tanggal') <span class="form-error">{{ $message }}</span> @enderror
                 </div>
 
@@ -66,5 +65,4 @@
             </form>
         </div>
     </div>
-</div>
 @endsection
