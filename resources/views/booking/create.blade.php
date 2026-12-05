@@ -1,7 +1,6 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="content-container">
     <div class="page-header">
         <div>
             <h1>Form Pengajuan Booking</h1>
@@ -9,13 +8,6 @@
         </div>
         <a href="{{ route('jadwal.index') }}" class="btn btn-secondary">&larr; Kembali ke Jadwal</a>
     </div>
-
-    @if(session('error'))
-        <div class="alert alert-error">
-            <span>{{ session('error') }}</span>
-            <button class="alert-close">&times;</button>
-        </div>
-    @endif
 
     <div class="card" style="max-width: 800px;">
         <div class="card-header">
@@ -61,5 +53,4 @@
             </form>
         </div>
     </div>
-</div>
 @endsection

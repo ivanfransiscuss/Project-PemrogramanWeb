@@ -1,7 +1,6 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="content-container">
     <div class="page-header">
         <div>
             <h1>Daftar Jadwal Bimbingan</h1>
@@ -11,13 +10,6 @@
             <a href="{{ route('jadwal.create') }}" class="btn btn-primary">+ Tambah Jadwal</a>
         @endif
     </div>
-
-    @if(session('success'))
-        <div class="alert alert-sukses">
-            <span>{{ session('success') }}</span>
-            <button class="alert-close">&times;</button>
-        </div>
-    @endif
 
     <div class="card">
         <div class="table-wrapper">
@@ -36,7 +28,10 @@
                     @forelse($jadwals as $jadwal)
                         <tr>
                             <td>{{ \Carbon\Carbon::parse($jadwal->tanggal)->format('d M Y') }}</td>
-                            <td>{{ $jadwal->jam_mulai }} - {{ $jadwal->jam_selesai }}</td>
+                            <td>
+                                {{ \Carbon\Carbon::parse($jadwal->jam_mulai)->format('h:i A') }} - 
+                                {{ \Carbon\Carbon::parse($jadwal->jam_selesai)->format('h:i A') }}
+                            </td>
                             <td>{{ ucfirst($jadwal->metode) }}</td>
                             <td>{{ $jadwal->lokasi_atau_link }}</td>
                             <td>
@@ -51,7 +46,7 @@
                                     <a href="{{ route('jadwal.edit', $jadwal->id_jadwal) }}" class="btn btn-secondary btn-sm">Edit</a>
                                     <form action="{{ route('jadwal.destroy', $jadwal->id_jadwal) }}" method="POST" style="display:inline;">
                                         @csrf @method('DELETE')
-                                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Yakin hapus jadwal ini?')">Hapus</button>
+                                        <button type="submit" class="btn btn-danger btn-sm" data-konfirmasi="Yakin hapus jadwal ini?">Hapus</button>
                                     </form>
                                 @endif
                             </td>
@@ -63,5 +58,4 @@
             </table>
         </div>
     </div>
-</div>
 @endsection

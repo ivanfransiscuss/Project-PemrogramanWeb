@@ -1,7 +1,6 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="content-container">
     <div class="page-header">
         <div>
             <h1>Tambah Jadwal Bimbingan</h1>
@@ -57,5 +56,4 @@
             </form>
         </div>
     </div>
-</div>
 @endsection
