@@ -14,13 +14,6 @@
         </div>
     </div>
 
-    @if (session('success'))
-        <div class="alert alert-sukses">
-            <span>{{ session('success') }}</span>
-            <button type="button" class="alert-close" aria-label="Tutup">&times;</button>
-        </div>
-    @endif
-
     <div class="card">
         <form method="get" action="{{ route('dosen.index') }}" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
             <input 
@@ -44,7 +37,7 @@
                 $terpakai = $terpakaiPerDosen[$dosen->user_id] ?? 0;
                 $sisa = max(0, $dosen->kuota_bimbingan - $terpakai);
             @endphp
-            <div class="card" style="margin_bottom: 0; display: flex; flex-direction: column; justify-content: space-between;">
+            <div class="card" style="margin-bottom: 0; display: flex; flex-direction: column; justify-content: space-between;">
                 <div>
                     <div class="card-header">
                         <div>

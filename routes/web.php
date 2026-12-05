@@ -64,15 +64,20 @@ Route::middleware('auth')->group(function () {
 // Menu "Kelompok & To-Do" di layout memakai route kelompok.index, diarahkan ke feed PKM Match
 Route::middleware('auth')->get('/kelompok', fn () => redirect()->route('match.index'))->name('kelompok.index');
 
-// dosen
-Route::get('/dosen', [DosenController::class, 'index'])->name('dosen.index');
-Route::get('/dosen/{dosen}', [DosenController::class, 'show'])->name('dosen.show');
+// tinna: dospem dan pengajuan dospem
+Route::middleware('auth')->group(function () {
+    Route::prefix('dosen')->name('dosen.')->group(function () {
+        Route::get('/', [DosenController::class, 'index'])->name('index');
+        Route::get('/{dosen}', [DosenController::class, 'show'])->name('show');
+    });
 
-// pengjaun dospem
-Route::get('/pengajuan/create', [PengajuanDospemController::class, 'create'])->name('pengajuan.create');
-Route::post('/pengajuan', [PengajuanDospemController::class, 'store'])->name('pengajuan.store');
-Route::get('/pengajuan/persetujuan', [PengajuanDospemController::class, 'persetujuan'])->name('pengajuan.persetujuan');
-Route::patch('/pengajuan/{pengajuan}/status', [PengajuanDospemController::class, 'updateStatus'])->name('pengajuan.updateStatus');
+    Route::prefix('pengajuan')->name('pengajuan.')->group(function () {
+        Route::get('/create', [PengajuanDospemController::class, 'create'])->name('create');
+        Route::post('/', [PengajuanDospemController::class, 'store'])->name('store');
+        Route::get('/persetujuan', [PengajuanDospemController::class, 'persetujuan'])->name('persetujuan');
+        Route::patch('/{pengajuan}/status', [PengajuanDospemController::class, 'updateStatus'])->name('updateStatus');
+    });
+});
 
 // ===== Ivan: Autentikasi, Profil, & FAQ =====
 Route::get('/faq', [ProfilController::class, 'faq'])->name('faq');

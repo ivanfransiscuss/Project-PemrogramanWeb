@@ -19,7 +19,7 @@ class PengajuanDospemController extends Controller
             if (method_exists(Kelompok::class, 'anggota')) {
                 $q->orWhereHas('anggota', function ($anggotaQuery) use ($userId) {
                     $anggotaQuery->where('user_id', $userId)
-                        ->where('status', 'diterima');
+                        ->where('status_bergabung', 'diterima');
                 });
             }
         });
