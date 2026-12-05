@@ -1,7 +1,6 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="content-container">
     <div class="page-header">
         <div>
             <h1>Daftar Booking Bimbingan</h1>
@@ -64,7 +63,7 @@
                                         <form action="{{ route('booking.updateStatus', $b->id_bimbingan) }}" method="POST" style="display: flex; gap: 8px;">
                                             @csrf @method('PUT')
                                             <button type="submit" name="status_booking" value="disetujui" class="btn btn-primary btn-sm">Setujui</button>
-                                            <button type="submit" name="status_booking" value="ditolak" class="btn btn-danger btn-sm">Tolak</button>
+                                            <button type="submit" name="status_booking" value="ditolak" class="btn btn-danger btn-sm" data-konfirmasi="Yakin tolak bookingan ini?">Tolak</button>
                                         </form>
                                     @else
                                         <span style="font-size: 13px; color: var(--teks-sekunder);">Selesai diproses</span>
@@ -83,5 +82,4 @@
             </table>
         </div>
     </div>
-</div>
 @endsection

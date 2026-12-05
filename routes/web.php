@@ -47,20 +47,19 @@ Route::middleware('auth')->group(function () {
     Route::patch('/todo/{todo}/status', [\App\Http\Controllers\TodoController::class, 'status'])->name('todo.status');
     Route::put('/todo/{todo}', [\App\Http\Controllers\TodoController::class, 'update'])->name('todo.update');
     Route::delete('/todo/{todo}', [\App\Http\Controllers\TodoController::class, 'destroy'])->name('todo.destroy');
+
+    Route::get('/booking', [BookingBimbinganController::class, 'index'])->name('booking.index');
+    Route::get('/booking/create/{jadwal_id}', [BookingBimbinganController::class, 'create'])->name('booking.create');
+    Route::post('/booking', [BookingBimbinganController::class, 'store'])->name('booking.store');
+    Route::put('/booking/{id_bimbingan}/status', [BookingBimbinganController::class, 'updateStatus'])->name('booking.updateStatus');
+
+    Route::get('/jadwal', [JadwalDosenController::class, 'index'])->name('jadwal.index');
+    Route::get('/jadwal/create', [JadwalDosenController::class, 'create'])->name('jadwal.create');
+    Route::post('/jadwal', [JadwalDosenController::class, 'store'])->name('jadwal.store');
+    Route::get('/jadwal/{id_jadwal}/edit', [JadwalDosenController::class, 'edit'])->name('jadwal.edit');
+    Route::put('/jadwal/{id_jadwal}', [JadwalDosenController::class, 'update'])->name('jadwal.update');
+    Route::delete('/jadwal/{id_jadwal}', [JadwalDosenController::class, 'destroy'])->name('jadwal.destroy');
 });
-// ===== akhir bagian Nindira =====
-Route::get('/booking', [BookingBimbinganController::class, 'index'])->name('booking.index');
-Route::get('/booking/create/{jadwal_id}', [BookingBimbinganController::class, 'create'])->name('booking.create');
-Route::post('/booking', [BookingBimbinganController::class, 'store'])->name('booking.store');
-Route::put('/booking/{id_bimbingan}/status', [BookingBimbinganController::class, 'updateStatus'])->name('booking.updateStatus');
-
-Route::get('/jadwal', [JadwalDosenController::class, 'index'])->name('jadwal.index');
-Route::get('/jadwal/create', [JadwalDosenController::class, 'create'])->name('jadwal.create');
-Route::post('/jadwal', [JadwalDosenController::class, 'store'])->name('jadwal.store');
-Route::get('/jadwal/{id_jadwal}/edit', [JadwalDosenController::class, 'edit'])->name('jadwal.edit');
-Route::put('/jadwal/{id_jadwal}', [JadwalDosenController::class, 'update'])->name('jadwal.update');
-Route::delete('/jadwal/{id_jadwal}', [JadwalDosenController::class, 'destroy'])->name('jadwal.destroy');
-
 
 // Menu "Kelompok & To-Do" di layout memakai route kelompok.index, diarahkan ke feed PKM Match
 Route::middleware('auth')->get('/kelompok', fn () => redirect()->route('match.index'))->name('kelompok.index');

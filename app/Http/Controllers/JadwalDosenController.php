@@ -13,14 +13,14 @@ class JadwalDosenController extends Controller
         $user = Auth::user();
 
         if ($user->role === 'dosen') {
-            // Dosen melihat jadwal miliknya sendiri
-            $jadwals = JadwalDosen::where('dosen_id', $user->id)
+            $jadwals = JadwalDosen::with('dosen')
+                ->where('dosen_id', $user->id)
                 ->orderBy('tanggal', 'asc')
                 ->orderBy('jam_mulai', 'asc')
                 ->get();
         } else {
-            // Mahasiswa melihat semua jadwal yang masih tersedia
-            $jadwals = JadwalDosen::where('status_slot', 'tersedia')
+            $jadwals = JadwalDosen::with('dosen')
+                ->where('status_slot', 'tersedia')
                 ->orderBy('tanggal', 'asc')
                 ->orderBy('jam_mulai', 'asc')
                 ->get();
@@ -31,12 +31,17 @@ class JadwalDosenController extends Controller
 
     public function create()
     {
+        // Hanya dosen yang bisa akses form tambah
+        abort_if(Auth::user()->role !== 'dosen', 403, 'Akses ditolak. Hanya dosen yang bisa membuat jadwal.');
+        
         return view('jadwal.create');
     }
 
     public function store(Request $request)
     {
-        $request->validate([
+        abort_if(Auth::user()->role !== 'dosen', 403, 'Akses ditolak.');
+
+        $validated = $request->validate([
             'tanggal' => 'required|date|after_or_equal:today',
             'jam_mulai' => 'required',
             'jam_selesai' => 'required|after:jam_mulai',
@@ -44,32 +49,34 @@ class JadwalDosenController extends Controller
             'lokasi_atau_link' => 'required|string',
         ]);
 
-        JadwalDosen::create([
-            'dosen_id' => Auth::id(), 
-            'tanggal' => $request->tanggal,
-            'jam_mulai' => $request->jam_mulai,
-            'jam_selesai' => $request->jam_selesai,
-            'metode' => $request->metode,
-            'lokasi_atau_link' => $request->lokasi_atau_link,
-            'status_slot' => 'tersedia',
-        ]);
+        $validated['dosen_id'] = Auth::id();
+        $validated['status_slot'] = 'tersedia';
+
+        JadwalDosen::create($validated);
+
         return redirect()->route('jadwal.index')->with('success', 'Jadwal berhasil ditambahkan!');
     }
 
-    // untuk menampilkan form edit jadwal
     public function edit($id_jadwal)
     {
+        abort_if(Auth::user()->role !== 'dosen', 403, 'Akses ditolak.');
+        
         $jadwal = JadwalDosen::findOrFail($id_jadwal);
-        // make sure hanya dosen pemilik jadwal yang bisa edit
-        if ($jadwal->dosen_id !== Auth::id()) {
-            return "Akses ditolak.";
-        }
+
+        // Pastikan dosen hanya bisa edit jadwal miliknya sendiri
+        abort_if($jadwal->dosen_id !== Auth::id(), 403, 'Akses ditolak. Ini bukan jadwal Anda.');
+
         return view('jadwal.edit', compact('jadwal'));
     }
-    // untuk menyimpan perubahan jadwal
+
     public function update(Request $request, $id_jadwal)
     {
-        $request->validate([
+        abort_if(Auth::user()->role !== 'dosen', 403, 'Akses ditolak.');
+        
+        $jadwal = JadwalDosen::findOrFail($id_jadwal);
+        abort_if($jadwal->dosen_id !== Auth::id(), 403, 'Akses ditolak.');
+
+        $validated = $request->validate([
             'tanggal' => 'required|date',
             'jam_mulai' => 'required',
             'jam_selesai' => 'required|after:jam_mulai',
@@ -77,21 +84,21 @@ class JadwalDosenController extends Controller
             'lokasi_atau_link' => 'required|string',
             'status_slot' => 'required|in:tersedia,penuh,selesai'
         ]);
-        $jadwal = JadwalDosen::findOrFail($id_jadwal);
-        if ($jadwal->dosen_id !== Auth::id()) {
-            return "Akses ditolak.";
-        }
-        $jadwal->update($request->all());
+
+        $jadwal->update($validated);
+
         return redirect()->route('jadwal.index')->with('success', 'Jadwal berhasil diperbarui!');
     }
-    // untuk menghapus jadwal
+
     public function destroy($id_jadwal)
     {
+        abort_if(Auth::user()->role !== 'dosen', 403, 'Akses ditolak.');
+        
         $jadwal = JadwalDosen::findOrFail($id_jadwal);
-        if ($jadwal->dosen_id !== Auth::id()) {
-            return "Akses ditolak.";
-        }
+        abort_if($jadwal->dosen_id !== Auth::id(), 403, 'Akses ditolak.');
+
         $jadwal->delete();
+
         return redirect()->route('jadwal.index')->with('success', 'Jadwal berhasil dihapus!');
     }
 }

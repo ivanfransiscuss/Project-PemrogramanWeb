@@ -4,12 +4,6 @@
 @include('partials.pkm-style')
 <div class="pkm-tw">
 <div class="mx-auto max-w-2xl space-y-6">
-    @if (session('sukses'))
-        <div class="rounded-lg bg-green-100 px-4 py-2 text-green-800">{{ session('sukses') }}</div>
-    @endif
-    @if (session('error'))
-        <div class="rounded-lg bg-red-100 px-4 py-2 text-red-800">{{ session('error') }}</div>
-    @endif
 
     <div class="flex items-center justify-between gap-3">
         <div>
