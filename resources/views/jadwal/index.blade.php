@@ -16,6 +16,7 @@
             <table class="table">
                 <thead>
                     <tr>
+                        <th>Dosen</th> 
                         <th>Tanggal</th>
                         <th>Jam</th>
                         <th>Metode</th>
@@ -27,6 +28,7 @@
                 <tbody>
                     @forelse($jadwals as $jadwal)
                         <tr>
+                            <td>{{ $jadwal->dosen->name ?? '-' }}</td>
                             <td>{{ \Carbon\Carbon::parse($jadwal->tanggal)->format('d M Y') }}</td>
                             <td>
                                 {{ \Carbon\Carbon::parse($jadwal->jam_mulai)->format('h:i A') }} - 
@@ -52,7 +54,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" style="text-align:center;">Belum ada jadwal.</td></tr>
+                        <tr><td colspan="7" style="text-align:center;">Belum ada jadwal.</td></tr>
                     @endforelse
                 </tbody>
             </table>
