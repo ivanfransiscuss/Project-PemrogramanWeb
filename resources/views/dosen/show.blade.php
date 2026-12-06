@@ -31,7 +31,7 @@
             </div>
             <div class="card-body">
                 <p style="margin-bottom: 10px;"><strong>Nama Lengkap:</strong> {{ $dosen->user->name ?? '-' }}</p>
-                <p style="margin-bottom: 10px;"><strong>NIDN:</strong> {{ $dosen->NIDN }}</p>
+                <p style="margin-bottom: 10px;"><strong>NIDN:</strong> {{ $dosen->nidn }}</p>
                 <p style="margin-bottom: 10px;"><strong>Bidang Keahlian:</strong> {{ $dosen->bidang_keahlian }}</p>
                 <p>
                     <strong>Kuota Bimbingan:</strong>

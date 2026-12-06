@@ -54,11 +54,20 @@
                     <option value="">-- Pilih Dosen Pembimbing --</option>
                     @foreach ($dosens as $dosen)
                         @php
-                            $terpakai = $terpakaiPerDosen[$dosen->user_id] ?? 0;
-                            $sisa = max(0, $dosen->kuota_bimbingan - $terpakai);
+                            $dosenUserId = $dosen->user_id ?? $dosen->id;
+                            $namaDosen   = $dosen->user->name ?? $dosen->name ?? 'Dosen #' . $dosenUserId;
+                            $terpakai    = $terpakaiPerDosen[$dosenUserId] ?? 0;
+                            $sisaKuota   = max(0, ($dosen->kuota_bimbingan ?? 0) - $terpakai);
+                            $keahlian    = $dosen->bidang_keahlian
+                                ? \Illuminate\Support\Str::limit($dosen->bidang_keahlian, 40)
+                                : null;
                         @endphp
-                        <option value="{{ $dosen->user_id }}" {{ $chosenDosen == $dosen->user_id ? 'selected' : '' }}>
-                            {{ $dosen->user->name ?? 'Dosen #' . $dosen->user_id }} — {{ $dosen->bidang_keahlian }} (Sisa kuota: {{ $sisa }})
+                        <option 
+                            value="{{ $dosenUserId }}" 
+                            {{ (string) old('dosen_id', $selectedDosenId ?? '') === (string) $dosenUserId ? 'selected' : '' }}
+                            {{ $sisaKuota <= 0 ? 'disabled' : '' }}
+                        >
+                            {{ $namaDosen }}@if ($keahlian) - {{ $keahlian }}@endif (Sisa kuota: {{ $sisaKuota }})
                         </option>
                     @endforeach
                 </select>
