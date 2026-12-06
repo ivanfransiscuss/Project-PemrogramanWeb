@@ -41,7 +41,7 @@ class User extends Authenticatable
     protected function name(): Attribute
     {
         return Attribute::make(
-            set: fn (string $value) => ucwords(strtolower($value)),
+            set: fn (string $value) => trim($value),
         );
     }
 
