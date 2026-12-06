@@ -31,9 +31,7 @@ class JadwalDosenController extends Controller
 
     public function create()
     {
-        // Hanya dosen yang bisa akses form tambah
         abort_if(Auth::user()->role !== 'dosen', 403, 'Akses ditolak. Hanya dosen yang bisa membuat jadwal.');
-        
         return view('jadwal.create');
     }
 
@@ -62,8 +60,6 @@ class JadwalDosenController extends Controller
         abort_if(Auth::user()->role !== 'dosen', 403, 'Akses ditolak.');
         
         $jadwal = JadwalDosen::findOrFail($id_jadwal);
-
-        // Pastikan dosen hanya bisa edit jadwal miliknya sendiri
         abort_if($jadwal->dosen_id !== Auth::id(), 403, 'Akses ditolak. Ini bukan jadwal Anda.');
 
         return view('jadwal.edit', compact('jadwal'));
