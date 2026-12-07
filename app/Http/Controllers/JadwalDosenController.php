@@ -13,14 +13,26 @@ class JadwalDosenController extends Controller
         $user = Auth::user();
 
         if ($user->role === 'dosen') {
+            // Dosen melihat jadwal miliknya sendiri
             $jadwals = JadwalDosen::with('dosen')
                 ->where('dosen_id', $user->id)
                 ->orderBy('tanggal', 'asc')
                 ->orderBy('jam_mulai', 'asc')
                 ->get();
         } else {
+            $keanggotaan = $user->keanggotaan()
+                ->where('status_bergabung', 'diterima')
+                ->first();
+
+            $kelompok = $keanggotaan ? $keanggotaan->kelompok : null;
+
+            if (!$kelompok || !$kelompok->dosen_pembimbing_id) {
+                $jadwals = collect([]); 
+                return view('jadwal.index', compact('jadwals'))->with('error', 'Kamu belum memiliki kelompok atau dosen pembimbing yang disetujui. Tidak ada jadwal yang bisa dilihat.');
+            }
+
             $jadwals = JadwalDosen::with('dosen')
-                ->where('status_slot', 'tersedia')
+                ->where('dosen_id', $kelompok->dosen_pembimbing_id)
                 ->orderBy('tanggal', 'asc')
                 ->orderBy('jam_mulai', 'asc')
                 ->get();
