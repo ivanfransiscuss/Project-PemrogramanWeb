@@ -10,7 +10,6 @@ use Illuminate\Support\Facades\Auth;
 
 class BookingBimbinganController extends Controller
 {
-    // Gunakan trait buatan temanmu
     use MemilikiKelompok;
 
     public function index()
@@ -18,7 +17,6 @@ class BookingBimbinganController extends Controller
         $user = Auth::user();
 
         if ($user->role === 'dosen') {
-            // Dosen melihat semua bookingan yang masuk ke jadwalnya
             $bookings = BookingBimbingan::whereHas('jadwal', function ($query) use ($user) {
                 $query->where('dosen_id', $user->id);
             })->orderBy('created_at', 'desc')->get();
@@ -32,13 +30,18 @@ class BookingBimbinganController extends Controller
                 ->get();
         }
 
-        // CUKUP SATU BARIS INI
         return view('booking.index', compact('bookings'));
     }
 
     public function create($jadwal_id)
     {
         $jadwal = JadwalDosen::findOrFail($jadwal_id);
+        
+        // REVISI: Cek apakah slot masih tersedia
+        if ($jadwal->status_slot !== 'tersedia') {
+            return redirect()->route('jadwal.index')->with('error', 'Maaf, slot jadwal ini sudah penuh atau tidak tersedia.');
+        }
+
         return view('booking.create', compact('jadwal'));
     }
 
@@ -50,12 +53,17 @@ class BookingBimbinganController extends Controller
         ]);
 
         $kelompok = $this->kelompokSaya();
-
         if (!$kelompok) {
             return back()->with('error', 'Kamu harus punya kelompok untuk melakukan booking.');
         }
 
-        // Cek apakah sudah pernah booking di jadwal yang sama
+        $jadwal = JadwalDosen::findOrFail($request->jadwal_id);
+
+        // REVISI: Cek status slot sebelum menyimpan
+        if ($jadwal->status_slot !== 'tersedia') {
+            return back()->with('error', 'Gagal! Slot jadwal ini sudah tidak tersedia.');
+        }
+
         $cek = BookingBimbingan::where('jadwal_id', $request->jadwal_id)
             ->where('kelompok_id', $kelompok->id)
             ->first();
@@ -84,6 +92,11 @@ class BookingBimbinganController extends Controller
         
         if ($booking->jadwal->dosen_id !== Auth::id()) {
             return back()->with('error', 'Akses ditolak.');
+        }
+
+        // REVISI: Cek apakah jadwal sudah penuh (duluan disetujui kelompok lain)
+        if ($request->status_booking === 'disetujui' && $booking->jadwal->status_slot === 'penuh') {
+            return back()->with('error', 'Gagal menyetujui. Slot jadwal ini sudah disetujui untuk kelompok lain.');
         }
 
         $booking->update([

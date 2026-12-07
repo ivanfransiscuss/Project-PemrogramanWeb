@@ -13,14 +13,26 @@ class JadwalDosenController extends Controller
         $user = Auth::user();
 
         if ($user->role === 'dosen') {
+            // Dosen melihat jadwal miliknya sendiri
             $jadwals = JadwalDosen::with('dosen')
                 ->where('dosen_id', $user->id)
                 ->orderBy('tanggal', 'asc')
                 ->orderBy('jam_mulai', 'asc')
                 ->get();
         } else {
+            $keanggotaan = $user->keanggotaan()
+                ->where('status_bergabung', 'diterima')
+                ->first();
+
+            $kelompok = $keanggotaan ? $keanggotaan->kelompok : null;
+
+            if (!$kelompok || !$kelompok->dosen_pembimbing_id) {
+                $jadwals = collect([]); 
+                return view('jadwal.index', compact('jadwals'))->with('error', 'Kamu belum memiliki kelompok atau dosen pembimbing yang disetujui. Tidak ada jadwal yang bisa dilihat.');
+            }
+
             $jadwals = JadwalDosen::with('dosen')
-                ->where('status_slot', 'tersedia')
+                ->where('dosen_id', $kelompok->dosen_pembimbing_id)
                 ->orderBy('tanggal', 'asc')
                 ->orderBy('jam_mulai', 'asc')
                 ->get();
@@ -31,9 +43,7 @@ class JadwalDosenController extends Controller
 
     public function create()
     {
-        // Hanya dosen yang bisa akses form tambah
         abort_if(Auth::user()->role !== 'dosen', 403, 'Akses ditolak. Hanya dosen yang bisa membuat jadwal.');
-        
         return view('jadwal.create');
     }
 
@@ -62,8 +72,6 @@ class JadwalDosenController extends Controller
         abort_if(Auth::user()->role !== 'dosen', 403, 'Akses ditolak.');
         
         $jadwal = JadwalDosen::findOrFail($id_jadwal);
-
-        // Pastikan dosen hanya bisa edit jadwal miliknya sendiri
         abort_if($jadwal->dosen_id !== Auth::id(), 403, 'Akses ditolak. Ini bukan jadwal Anda.');
 
         return view('jadwal.edit', compact('jadwal'));
