@@ -223,20 +223,54 @@
                 <h2 class="card-title">Berita &amp; Pengumuman PKM</h2>
             </div>
 
-            <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div style="display: flex; flex-direction: column; gap: 10px;">
                 @foreach ($beritaPkm as $berita)
-                    <div style="padding-bottom: 12px; border-bottom: 1px solid var(--warna-border);">
-                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px;">
+                    <a href="{{ $berita['url'] ?? '#' }}"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="berita-item-link">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;">
                             <span class="badge badge-hijau">{{ $berita['kategori'] }}</span>
                             <span class="form-hint" style="margin-top: 0;">{{ $berita['tanggal'] }}</span>
                         </div>
-                        <h3 style="font-size: 15px; margin-bottom: 4px;">{{ $berita['judul'] }}</h3>
-                        <p style="font-size: 14px; color: var(--teks-sekunder);">{{ $berita['ringkasan'] }}</p>
-                    </div>
+                        <h3 class="berita-item-judul" style="font-size: 15px; margin-bottom: 4px; color: var(--teks-utama);">
+                            {{ $berita['judul'] }}
+                        </h3>
+                        <p style="font-size: 14px; color: var(--teks-sekunder); margin-bottom: 8px;">
+                            {{ $berita['ringkasan'] }}
+                        </p>
+                        <span class="berita-item-cta">Lihat postingan resmi &rarr;</span>
+                    </a>
                 @endforeach
             </div>
         </div>
     </div>
+
+    <style>
+        .berita-item-link {
+            display: block;
+            text-decoration: none;
+            color: inherit;
+            padding: 12px;
+            border: 1px solid var(--warna-border);
+            border-radius: 8px;
+            transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+        }
+        .berita-item-link:hover {
+            background-color: rgba(21, 128, 61, 0.04);
+            border-color: #15803d;
+            transform: translateY(-1px);
+        }
+        .berita-item-link:hover .berita-item-judul {
+            color: #15803d !important;
+        }
+        .berita-item-cta {
+            display: inline-block;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #15803d;
+        }
+    </style>
 @endsection
 
 @push('scripts')

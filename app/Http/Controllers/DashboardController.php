@@ -37,14 +37,14 @@ class DashboardController extends Controller
             'tahun_repo_terbaru' => RepositoriPkm::max('tahun'),
         ];
 
-        // Distribusi kapasitas kuota bimbingan dosen (untuk Bar chart)
+        // Distribusi kapasitas kuota bimbingan dosen (untuk Bar Chart)
         $distribusiKuota = ProfilDosen::select('kuota_bimbingan', DB::raw('count(*) as jumlah_dosen'))
             ->whereNotNull('kuota_bimbingan')
             ->groupBy('kuota_bimbingan')
             ->orderBy('kuota_bimbingan', 'asc')
             ->get();
 
-        // Sebaran skema pkm dari kelompok terdaftar (untuk Donat chart)
+        // Sebaran skema PKM dari kelompok terdaftar (untuk Donut Chart)
         $sebaranSkema = Kelompok::select('skema_pkm', DB::raw('count(*) as total'))
             ->whereNotNull('skema_pkm')
             ->groupBy('skema_pkm')
@@ -52,25 +52,27 @@ class DashboardController extends Controller
             ->get();
 
         $ringkasanPeran = [];
-        if ($user->role === 'dosen') {$ringkasanPeran = [
+        if ($user->role === 'dosen') {
+            $ringkasanPeran = [
                 'kelompok_bimbingan' => Kelompok::where('dosen_pembimbing_id', $user->id)->count(),
                 'pengajuan_menunggu' => PengajuanDospem::where('dosen_id', $user->id)
                     ->where('status', 'menunggu')
                     ->count(),
                 'logbook_menunggu' => Logbook::where('status', 'menunggu_review')
                     ->where(function ($q) use ($user) {
-                        $q->where('dosen_id',$user->id)
-                            ->orWhereHas('kelompok', fn ($k) => $k->where('dosen_pembimbing_id',$user->id));
+                        $q->where('dosen_id', $user->id)
+                            ->orWhereHas('kelompok', fn ($k) => $k->where('dosen_pembimbing_id', $user->id));
                     })
                     ->count(),
             ];
         } else {
-            $kelompok = $this->kelompokSaya();$totalTodo = $kelompok ? Todo::where('kelompok_id', $kelompok->id)->count() : 0;
-            $selesaiTodo =$kelompok
+            $kelompok = $this->kelompokSaya();
+            $totalTodo = $kelompok ? Todo::where('kelompok_id', $kelompok->id)->count() : 0;
+            $selesaiTodo = $kelompok
                 ? Todo::where('kelompok_id', $kelompok->id)->where('is_selesai', true)->count()
                 : 0;
             $jumlahLogbook = $kelompok ? Logbook::where('kelompok_id', $kelompok->id)->count() : 0;
-            $bookingAktif =$kelompok
+            $bookingAktif = $kelompok
                 ? BookingBimbingan::where('kelompok_id', $kelompok->id)
                     ->whereIn('status_booking', ['menunggu', 'disetujui'])
                     ->count()
@@ -80,7 +82,8 @@ class DashboardController extends Controller
                 'kelompok' => $kelompok,
                 'total_todo' => $totalTodo,
                 'selesai_todo' => $selesaiTodo,
-                'persen_todo' => $totalTodo > 0 ? round(($selesaiTodo / $totalTodo) * 100, 1) : 0, 'jumlah_logbook' =>$jumlahLogbook,
+                'persen_todo' => $totalTodo > 0 ? round(($selesaiTodo / $totalTodo) * 100, 1) : 0,
+                'jumlah_logbook' => $jumlahLogbook,
                 'booking_aktif' => $bookingAktif,
             ];
         }
@@ -114,22 +117,18 @@ class DashboardController extends Controller
 
         $beritaPkm = [
             [
-                'judul' => 'Pembukaan Pendaftaran Tim PKM FIK UPNVJ 2026/2027',
-                'tanggal' => '25 November 2026',
+                'judul' => 'Pencabutan Kewajiban PKM sebagai Syarat Pengajuan Sidang Tugas Akhir',
+                'tanggal' => '01 Desember 2026',
+                'kategori' => 'Kebijakan Akademik',
+                'ringkasan' => 'Berdasarkan pengumuman resmi, keikutsertaan PKM tidak lagi menjadi syarat wajib pengajuan sidang akhir dan kini bersifat dorongan prestasi mahasiswa.',
+                'url' => 'https://www.instagram.com/p/DgZfhj-I71e/?cnvx=MjM5NmRsaG1wa2tn',
+            ],
+            [
+                'judul' => 'Open Registration Juang PKM',
+                'tanggal' => '21 Agustus 2026',
                 'kategori' => 'Pengumuman',
-                'ringkasan' => 'Mahasiswa aktif S1/D3 FIK dipersilakan membentuk tim beranggotakan 3-5 orang dan melengkapi biodata pada PKM Center.',
-            ],
-            [
-                'judul' => 'Pembaruan Template & Checklist Administrasi Proposal PKM',
-                'tanggal' => '28 November 2026',
-                'kategori' => 'Pedoman',
-                'ringkasan' => 'Gunakan template terbaru di menu Repositori PKM serta pastikan seluruh poin di menu To-Do List terpenuhi sebelum validasi.',
-            ],
-            [
-                'judul' => 'Ketentuan Pencatatan Logbook Bimbingan Bersama Dospem',
-                'tanggal' => '30 November 2026',
-                'kategori' => 'Akademik',
-                'ringkasan' => 'Setiap pertemuan bimbingan wajib dicatat di Logbook Bimbingan agar progres revisi dari dosen terdokumentasi rapi.',
+                'ringkasan' => 'Simak rincian sosialisasi PKM melalui postingan BEM-UPNVJ berikut.',
+                'url' => 'https://www.instagram.com/p/DcSr_1aifKO/?img_index=6&dmpr=MWJ6aWprYWh6am5rZQ==',
             ],
         ];
 
