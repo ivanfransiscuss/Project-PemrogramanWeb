@@ -177,12 +177,12 @@ class ProfilController extends Controller
     {
         $daftarFaq = [
             [
-                'pertanyaan' => 'Siapa saja yang dapat mendaftar dan masuk ke PKM Center FIK UPNVJ?',
-                'jawaban' => 'Aplikasi ini diperuntukkan bagi sivitas akademika FIK UPNVJ dengan email kampus resmi. Mahasiswa wajib mendaftar menggunakan email berakhiran @mahasiswa.upnvj.ac.id, sedangkan Dosen Pembimbing wajib menggunakan email berakhiran @upnvj.ac.id.',
+                'pertanyaan' => 'Siapa saja yang dapat masuk ke PKM Center FIK UPNVJ?',
+                'jawaban' => 'Aplikasi ini dikhususkan bagi sivitas akademika FIK UPNVJ yang akunnya telah terdaftar di sistem. Mahasiswa masuk menggunakan email berakhiran @mahasiswa.upnvj.ac.id, sedangkan Dosen Pembimbing masuk menggunakan email berakhiran @upnvj.ac.id.',
             ],
             [
                 'pertanyaan' => 'Mengapa saya diarahkan ke halaman Edit Profil setelah pertama kali masuk?',
-                'jawaban' => 'Saat baru mendaftar, akun Anda baru menyimpan nama, email, peran, dan kata sandi. Anda perlu melengkapi biodata awal (NIM, Program Studi, Angkatan untuk mahasiswa; atau NIDN, Bidang Keahlian, Kuota Bimbingan untuk dosen) agar data Anda tampil lengkap di kelompok dan direktori dosen.',
+                'jawaban' => 'Apabila biodata awal pada akun Anda belum lengkap (NIM, Program Studi, Angkatan untuk mahasiswa; atau NIDN, Bidang Keahlian, Kuota Bimbingan untuk dosen), sistem mengarahkan Anda ke halaman Edit Profil agar data tampil lengkap di kelompok dan direktori dosen.',
             ],
             [
                 'pertanyaan' => 'Bagaimana cara mencari anggota tim atau bergabung ke kelompok PKM?',

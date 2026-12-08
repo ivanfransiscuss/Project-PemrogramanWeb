@@ -61,8 +61,7 @@
         </form>
 
         <p class="page-subtitle" style="margin-top: 16px; text-align: center;">
-            Belum punya akun?
-            <a href="{{ route('register') }}">Daftar di sini</a>
+            Akses khusus sivitas akademika FIK UPNVJ (<code>@mahasiswa.upnvj.ac.id</code> / <code>@upnvj.ac.id</code>).
         </p>
     </div>
 </div>
