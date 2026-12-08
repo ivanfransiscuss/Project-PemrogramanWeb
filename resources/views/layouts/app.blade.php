@@ -267,10 +267,7 @@
                         <nav class="guest-nav-links" aria-label="Navigasi Pengunjung">
                             <a href="{{ Route::has('faq') ? route('faq') : '#' }}" class="btn btn-secondary btn-sm">FAQ</a>
                             @if (Route::has('login'))
-                                <a href="{{ route('login') }}" class="btn btn-secondary btn-sm">Masuk</a>
-                            @endif
-                            @if (Route::has('register'))
-                                <a href="{{ route('register') }}" class="btn btn-primary btn-sm">Daftar</a>
+                                <a href="{{ route('login') }}" class="btn btn-primary btn-sm">Masuk</a>
                             @endif
                         </nav>
                     </div>
