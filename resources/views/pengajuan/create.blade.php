@@ -33,15 +33,29 @@
             @csrf
 
             <div class="form-group">
-                <label for="kelompok_id" class="form-label">Kelompok PKM</label>
-                <select name="kelompok_id" id="kelompok_id" class="form-control" required>
-                    <option value="">-- Pilih Kelompok --</option>
-                    @foreach ($kelompoks as $kelompok)
-                        <option value="{{ $kelompok->id }}" {{ old('kelompok_id') == $kelompok->id ? 'selected' : '' }}>
-                            {{ $kelompok->nama_kelompok }} ({{ $kelompok->skema_pkm }})
-                        </option>
-                    @endforeach
-                </select>
+                <label class="form-label">Kelompok PKM</label>
+                
+                @if ($kelompokAktif)
+                    @php
+                        $infoPengajuan = $pengajuanPerKelompok[$kelompokAktif->id] ?? ['boleh' => true, 'alasan' => null];
+                    @endphp
+
+                    <input type="hidden" name="kelompok_id" value="{{ $kelompokAktif->id }}">
+                    <div class="form-control" style="background-color: #f9fafb; cursor: default;">
+                        {{ $kelompokAktif->nama_kelompok }} ({{ $kelompokAktif->skema_pkm }})
+                    </div>
+
+                    @if (!$infoPengajuan['boleh'])
+                        <small class="form-error" style="display: block; margin-top: 4px;">
+                            {{ $infoPengajuan['alasan'] }}
+                        </small>
+                    @endif
+                @else
+                    <div class="form-control" style="background-color: #fef2f2; color: #b91c1c;">
+                        Anda belum tergabung dalam kelompok PKM yang aktif.
+                    </div>
+                @endif
+
                 @error('kelompok_id')
                     <span class="form-error">{{ $message }}</span>
                 @enderror
@@ -109,7 +123,19 @@
 
             <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
                 <a href="{{ route('dosen.index') }}" class="btn btn-secondary">Batal</a>
-                <button type="submit" class="btn btn-primary">Kirim Pengajuan</button>
+
+                @php
+                    $bisaSubmit = $kelompokAktif && ($pengajuanPerKelompok[$kelompokAktif->id]['boleh'] ?? true);
+                @endphp
+
+                <button 
+                    type="submit" 
+                    class="btn btn-primary" 
+                    {{ !$bisaSubmit ? 'disabled' : '' }}
+                    style="{{ !$bisaSubmit ? 'background-color: #e5e7eb; border-color: #d1d5db; color: #6b7280; cursor: not-allowed; opcaity: 0.85;' : '' }}"
+                >
+                    Kirim Pengajuan
+                </button>
             </div>
         </form>
     </div>
