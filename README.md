@@ -51,11 +51,15 @@ Aplikasi web berbasis Laravel untuk memfasilitasi pembentukan tim PKM, to-do lis
 9. Punya arkan
 
 10. Punya tinna
+    ```bash
     php artisan tinker
-
+    ```
+    ```bash
     DB::flushQueryLog(); DB::enableQueryLog(); foreach (App\Models\Kelompok::all() as $k) { $k->ketua->name; } count(DB::getQueryLog());
-
+    ```
+    ```bash
     DB::flushQueryLog(); DB::enableQueryLog(); foreach (App\Models\Kelompok::with('ketua')->get() as $k) { $k->ketua->name; } count(DB::getQueryLog());
+    ```
     
 ## Akun Uji Coba (Seeder)
 - **Mahasiswa:** `<nim>@mahasiswa.upnvj.ac.id` (contoh: `2510514014@mahasiswa.upnvj.ac.id`), password: `password123`
