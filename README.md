@@ -48,7 +48,15 @@ Aplikasi web berbasis Laravel untuk memfasilitasi pembentukan tim PKM, to-do lis
    php artisan serve
    ```
    Lalu buka `http://127.0.0.1:8000` di browser.
+9. Punya arkan
 
+10. Punya tinna
+    php artisan tinker
+
+    DB::flushQueryLog(); DB::enableQueryLog(); foreach (App\Models\Kelompok::all() as $k) { $k->ketua->name; } count(DB::getQueryLog());
+
+    DB::flushQueryLog(); DB::enableQueryLog(); foreach (App\Models\Kelompok::with('ketua')->get() as $k) { $k->ketua->name; } count(DB::getQueryLog());
+    
 ## Akun Uji Coba (Seeder)
 - **Mahasiswa:** `<nim>@mahasiswa.upnvj.ac.id` (contoh: `2510514014@mahasiswa.upnvj.ac.id`), password: `password123`
 - **Dosen:** `<nama>@upnvj.ac.id` (contoh: `muhammad.panji.muslim@upnvj.ac.id`), password: `dosen123`
