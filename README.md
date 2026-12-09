@@ -54,7 +54,6 @@ Aplikasi web berbasis Laravel untuk memfasilitasi pembentukan tim PKM, to-do lis
     ```bash
     php artisan tinker
     ```
-    ``` 
     2. Ambil user pertama:php
     ```bash
     $m = App\Models\User::first();
