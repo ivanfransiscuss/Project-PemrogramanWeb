@@ -53,21 +53,22 @@ Aplikasi web berbasis Laravel untuk memfasilitasi pembentukan tim PKM, to-do lis
     1. Masuk ke Tinker:
     ```bash
     php artisan tinker
-    ''' 
+    ```
+    ``` 
     2. Ambil user pertama:php
     ```bash
     $m = App\Models\User::first();
-    '''
+    ```
     3. Cek properti model (tabel, primary key, timestamps):php
     ```bash
     $m->getKeyName();
     $m->getTable();
     $m->usesTimestamps();
-    '''
+    ```
     4. Cek cast pada model Todo:php
     ```bash
     App\Models\Todo::first()->is_selesai;
-    '''
+    ```
     5. Cek relasi 2 arah:
     ```bash
     $m->profilMahasiswa;
@@ -76,7 +77,7 @@ Aplikasi web berbasis Laravel untuk memfasilitasi pembentukan tim PKM, to-do lis
     6. Keluar dari Tinker:
     ```bash
     exit
-    '''
+    ```
 10. Punya tinna
     ```bash
     php artisan tinker
